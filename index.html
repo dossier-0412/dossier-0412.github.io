@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Досье № 0412</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&family=PT+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тайное поручение, сухо и с угрозой
+   IDEA: рассекреченное досье, которое открывается лист за листом
+   PICTURE: сам лист задания с шифром, крупно
+   COLOUR and TYPE: чёрный, бумажный белый, сигнальный красный; Rubik + PT Mono
+   LAYOUT: одна колонка, шапка с прогрессом-буквами, лист, поле ответа */
+:root{color-scheme:dark;--bg:#0b0b0c;--ink:#ebe6dc;--mut:#8a857c;--red:#d11a24;--card:#141315}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% 20%,rgba(200,20,30,.16),transparent 60%),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 2px,transparent 2px 5px),var(--bg);background-attachment:fixed;color:var(--ink);font:17px/1.55 "PT Mono",monospace;min-height:100vh;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:28px 18px 60px}
+.top{display:flex;justify-content:space-between;color:var(--mut);font-size:14px}
+.letters{display:flex;gap:5px;margin:18px 0 8px;flex-wrap:wrap}
+.l{width:30px;height:40px;border:2px solid #3a3735;display:grid;place-items:center;font:800 22px Rubik,sans-serif;color:var(--red)}
+.l.on{border-color:var(--red);background:rgba(209,26,36,.1)}
+.timer{color:var(--mut);font-size:14px}
+.sheet{background:var(--card);border:1px solid #2a2729;padding:24px 20px;margin-top:20px;position:relative}
+.sheet::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red)}
+.no{color:var(--red);font-size:15px}
+h1{font:800 clamp(30px,8vw,44px)/1.05 Rubik,sans-serif;margin:6px 0 16px;text-wrap:balance}
+.txt p{margin:0 0 12px}
+.code{font-size:clamp(18px,5vw,24px);line-height:1.6;background:#0b0b0c;border:1px dashed #3a3735;padding:14px;margin:14px 0;word-break:break-word;color:var(--ink)}
+.code small{display:block;font-size:14px;color:var(--mut)}
+form{display:flex;gap:8px;margin-top:18px}
+input{flex:1;font:16px "PT Mono",monospace;padding:12px;background:#0b0b0c;color:var(--ink);border:2px solid #3a3735;min-height:48px;text-transform:uppercase}
+input:focus{outline:none;border-color:var(--red)}
+button{font:500 16px Rubik,sans-serif;background:var(--red);color:#fff;border:0;padding:0 18px;min-height:48px;cursor:pointer}
+button.ghost{background:none;border:2px solid #3a3735;color:var(--mut);width:100%;margin-top:14px}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.msg{min-height:24px;margin-top:10px;color:var(--red)}
+.msg.ok{color:#7fd49a}
+.hint{margin-top:12px;padding:12px;border-left:3px solid var(--mut);color:#cfc9bd}
+.got{font:800 clamp(36px,11vw,72px) Rubik,sans-serif;color:var(--red);text-align:center;margin:10px 0}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+.foot{color:#5f5a52;font-size:13px;margin-top:26px;text-align:center}
+</style></head><body>
+<div class="wrap">
+  <div class="top"><span>ДОСЬЕ № 0412</span><span id="tm" class="timer"></span></div>
+  <div class="letters" id="lt"></div>
+  <div id="app"></div>
+  <div class="foot">Застрял? Подсказка открывается через 8 минут после начала задания</div>
+</div>
+<script>
+{
+const S=[
+ {t:"Сигнал",l:"Ф",h:"84b2c0a53bb35397f5454c18495fe4ca4740a89552afc715821f583f6ba6f297",
+  b:`<p>Перехвачено сообщение. Отправитель торопился и сдвинул каждую букву.</p><div class="code">ЛЗЛ РГ ФЕИХ. СХЕИХ — ПГВН</div><p>Введи последнее слово расшифровки.</p>`,
+  hint:"Юлий Цезарь сдвигал каждую букву на 3 позиции вперёд по алфавиту. Сдвинь обратно: Л → И, З → Д… Алфавит без Ё."},
+ {t:"Чужая раскладка",l:"Е",h:"238908d99ab6952e58a654f469cea5adab1f60123f8e7ee4e7f81354008ae327",
+  b:`<p>Агент печатал вслепую и забыл переключить язык. На экране осталось:</p><div class="code">ctrhtn</div><p>Что он хотел написать?</p>`,
+  hint:"Посмотри на клавиатуру: на клавише C написано и С. Набери эти клавиши в русской раскладке."},
+ {t:"Формула",l:"И",h:"b43d68eaea5a1c3fa22346735f9e5b0dad6ee37027f4f2531fafb456b237ae40",
+  b:`<p>Учёный оставил на доске семь выражений. Каждое — номер буквы.</p><div class="code">4²+1 · 7⁰ · 3×6 · √1 · 5²+1 · 2⁵ · 4×5</div><p>Что он спрятал?</p>`,
+  hint:"А = 1, Б = 2… Буква Ё тоже считается (Ё = 7), всего 33 буквы. Первые числа: 17, 1, 18…"},
+ {t:"Морзянка",l:"Ь",h:"7ef9535b7646434a0b354ebdca3836e3d5d497f5fb5f51e28a75cd5aa10a69ae",
+  b:`<p>Из-за стены кто-то стучит. Ты успел записать:</p><div class="code">--.. / . / .-. / -.- / .- / .-.. / ---</div><p>Слово, которое всегда показывает тебя наоборот.</p>`,
+  hint:"Это русская азбука Морзе. Е = «.», А = «.-», О = «---». Слово из 7 букв."},
+ {t:"Обломки",l:"Т",h:"1ff4d716af53d13e3bb5e777e05f9f3762bc0ae681185ed8fb939e09592e6366",
+  b:`<p>Пять слов разбились, буквы перемешались. Собери каждое, а потом возьми первые буквы.</p><div class="code">ЛОКВ<br>ГОНЬО<br>АПАМЛ<br>ЖОН<br>ТОБУСВА</div>`,
+  hint:"Первое слово — серый хищник. Последнее — общественный транспорт. Ответ — то, что бывает на море."},
+ {t:"Последовательность",l:"О",h:"3be24e5f7650d4c778b2359130d1854741a2ef1b488bcdcf8800c102cc47b118",
+  b:`<p>Шифровальщик продиктовал ряд и замолчал.</p><div class="code">1<br>11<br>21<br>1211<br>111221<br>?</div><p>Какое число следующее?</p>`,
+  hint:"Не считай — читай вслух то, что видишь. «11» — это «одна единица». «21» — «две единицы»."},
+ {t:"Улитка",l:"Ш",h:"2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3",
+  b:`<p>Курьер медленный, но упорный. Улитка ползёт вверх по столбу высотой 10 метров. За день поднимается на 3 метра, за ночь сползает на 2.</p><div class="code">На какой день она доберётся до верхушки?</div><p>Ответ — число.</p>`,
+  hint:"Ответ не 10. Посмотри, где улитка окажется утром седьмого дня — и сколько ей останется проползти днём."},
+ {t:"Зеркальный код",l:"Н",h:"ba4e91d7e700703a0bea9485294a66a633e2e02f3edb889aad111b03387a1a59",
+  b:`<p>В этом шифре алфавит перевернули.</p><div class="code">УЯЮЦОЦСМ</div><p>Куда ты попал?</p>`,
+  hint:"Шифр Атбаш: А ↔ Я, Б ↔ Ю, В ↔ Э… Алфавит с Ё, 33 буквы. У → Л."},
+ {t:"Кнопочный телефон",l:"Ф",h:"082c1906812ac49e36a0187112238cd183105c9ce87c3c6e963b88639c792d3c",
+  b:`<p>Старая «Нокия» в кармане агента. Последнее набранное сообщение:</p><div class="code">61 · 21 · 43 · 32 · 63 · 21<small>2 АБВГ · 3 ДЕЁЖЗ · 4 ИЙКЛ · 5 МНОП · 6 РСТУ · 7 ФХЦЧ · 8 ШЩЪЫ · 9 ЬЭЮЯ</small></div>`,
+  hint:"Первая цифра — кнопка, вторая — сколько раз её нажать. 61 = кнопка 6 один раз = Р."},
+ {t:"Стрелки",l:"К",h:"785f3ec7eb32f30b90cd0fcf3657d388b5ff4297f2f9716ff66e9b69c05ddd09",
+  b:`<p>Последний замок. Часы со стрелками идут ровно сутки, с 00:00 до 00:00.</p><div class="code">Сколько раз за это время часовая и минутная стрелки совпадут?</div><p>Полночь в конце не считается.</p>`,
+  hint:"Ответ не 24. Между 11 и 1 часом стрелки совпадают только один раз — в 12:00."},
+];
+const FIN="af6333ece46e1c7c6dc0f8bcfec4ebee8c568c08885652f2505031f44fcf944f";
+const K="dossier0412";
+let st={i:0,start:Date.now(),stageStart:Date.now()};
+try{const s=JSON.parse(localStorage.getItem(K));if(s)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const norm=v=>v.toUpperCase().replace(/Ё/g,"Е").replace(/[^A-ZА-Я0-9]/g,"");
+async function sha(v){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const app=document.getElementById("app"),lt=document.getElementById("lt"),tm=document.getElementById("tm");
+function letters(){lt.innerHTML=S.map((s,k)=>`<div class="l ${k<st.i?"on":""}">${k<st.i?s.l:""}</div>`).join("")}
+function render(){
+  letters();
+  if(st.i<S.length){
+    const s=S[st.i];
+    app.innerHTML=`<div class="sheet"><div class="no">Лист ${st.i+1} из ${S.length}</div><h1>${s.t}</h1><div class="txt">${s.b}</div>
+    <form id="f"><input id="a" autocomplete="off" placeholder="Ответ" aria-label="Ответ"><button>Проверить</button></form>
+    <div class="msg" id="m"></div><div id="hb"></div></div>`;
+    hintBox();
+  }else if(st.i===S.length){
+    app.innerHTML=`<div class="sheet"><div class="no">Финал</div><h1>Собери слово</h1><div class="txt"><p>У тебя десять букв. Две из них — ловушка. Из остальных восьми собери название, которое знают все.</p></div>
+    <div class="code" style="text-align:center;letter-spacing:1px;white-space:nowrap;font-size:clamp(16px,5vw,24px)">${S.map(s=>s.l).join(" ")}</div>
+    <form id="f"><input id="a" autocomplete="off" placeholder="Слово" aria-label="Слово"><button>Проверить</button></form>
+    <div class="msg" id="m"></div><div id="hb"></div></div>`;
+    hintBox();
+  }else{
+    const min=Math.round((st.end-st.start)/60000);
+    app.innerHTML=`<div class="sheet" style="text-align:center"><div class="no">Досье закрыто</div><div class="got">ТИНЬКОФФ</div><h1>Миссия выполнена</h1><p>Время: ${Math.floor(min/60)} ч ${min%60} мин.<br>Сделай скриншот этого экрана и отправь организатору.</p></div>`;
+    return;
+  }
+  const f=document.getElementById("f"),a=document.getElementById("a"),m=document.getElementById("m");
+  f.addEventListener("submit",async e=>{
+    e.preventDefault();const v=norm(a.value);if(!v)return;
+    const h=await sha(v);
+    const ok=st.i<S.length?h===S[st.i].h:(h===FIN||v==="TINKOFF");
+    if(ok){m.className="msg ok";m.textContent=st.i<S.length?"Верно. Буква получена: "+S[st.i].l:"Верно.";
+      setTimeout(()=>{st.i++;st.stageStart=Date.now();if(st.i>S.length)st.end=Date.now();save();render();window.scrollTo(0,0)},900);
+    }else{m.className="msg";m.textContent="Неверно.";a.classList.remove("shake");void a.offsetWidth;a.classList.add("shake")}
+  });
+}
+function hintBox(){
+  const hb=document.getElementById("hb");if(!hb)return;
+  const left=8*60000-(Date.now()-st.stageStart);
+  const hint=st.i<S.length?S[st.i].hint:"Жёлтый банк. Его старое имя — фамилия основателя.";
+  if(left>0){hb.innerHTML=`<button class="ghost" disabled>Подсказка через ${Math.ceil(left/60000)} мин</button>`}
+  else if(!hb.dataset.shown){hb.innerHTML=`<button class="ghost" id="hbtn">Открыть подсказку</button>`;
+    document.getElementById("hbtn").onclick=()=>{hb.dataset.shown=1;hb.innerHTML=`<div class="hint">${hint}</div>`}}
+}
+function tick(){const t=Math.floor(((st.end||Date.now())-st.start)/1000);tm.textContent=String(Math.floor(t/3600)).padStart(2,"0")+":"+String(Math.floor(t%3600/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");
+  const hb=document.getElementById("hb");if(hb&&!hb.dataset.shown&&!hb.querySelector("#hbtn"))hintBox()}
+render();tick();setInterval(tick,1000);
+}
+</script>
+</body></html>
